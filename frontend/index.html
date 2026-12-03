@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CloudPulse serverless incident operations dashboard">
+  <title>CloudPulse — Incident Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">C</span><span>CloudPulse</span></div>
+    <nav>
+      <button class="nav-item active" data-view="overview"><span>⌁</span> Overview</button>
+      <button class="nav-item" data-view="incidents"><span>◫</span> Incidents</button>
+    </nav>
+    <div class="system-status"><span class="status-dot"></span><div><small>System status</small><strong>All systems operational</strong></div></div>
+  </aside>
+
+  <main>
+    <header>
+      <div><p class="eyebrow">Operations center</p><h1 id="pageTitle">Incident overview</h1></div>
+      <button class="primary-button" id="openModal">+ New incident</button>
+    </header>
+
+    <section class="metrics">
+      <article><div class="metric-icon violet">↗</div><div><p>Total incidents</p><strong id="totalCount">0</strong><small>Across all systems</small></div></article>
+      <article><div class="metric-icon amber">◷</div><div><p>Investigating</p><strong id="investigatingCount">0</strong><small>Needs attention</small></div></article>
+      <article><div class="metric-icon green">✓</div><div><p>Resolved</p><strong id="resolvedCount">0</strong><small>Closed successfully</small></div></article>
+      <article><div class="metric-icon red">!</div><div><p>Critical</p><strong id="criticalCount">0</strong><small>Immediate response</small></div></article>
+    </section>
+
+    <section class="incident-panel">
+      <div class="panel-heading">
+        <div><h2>Recent incidents</h2><p>Live operational alerts</p></div>
+        <select id="filterStatus" aria-label="Filter incidents">
+          <option value="all">All statuses</option>
+          <option value="open">Open</option>
+          <option value="investigating">Investigating</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+      <div id="incidentList" class="incident-list">
+        <div class="loading"><span></span> Connecting to CloudPulse...</div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="incidentModal">
+    <form id="incidentForm">
+      <div class="modal-heading"><div><p class="eyebrow">Create alert</p><h2>New incident</h2></div><button type="button" class="close-button" id="closeModal">×</button></div>
+      <label>Title<input name="title" required maxlength="100" placeholder="e.g. API latency spike"></label>
+      <label>Description<textarea name="description" required maxlength="500" rows="4" placeholder="Describe what happened and any impact"></textarea></label>
+      <div class="form-row">
+        <label>Severity<select name="severity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+        <label>Owner<input name="owner" maxlength="60" placeholder="Team or person"></label>
+      </div>
+      <div class="form-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Create incident</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
