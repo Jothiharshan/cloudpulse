@@ -1,6 +1,6 @@
 # CloudPulse
 
-CloudPulse is a polished, serverless incident-command dashboard that helps operations teams capture, prioritize, investigate, and resolve production alerts.
+CloudPulse is a polished incident-command demo that helps teams capture, prioritize, investigate, and resolve sample alerts. Its GitHub Pages build is a frontend-only demo; sample incidents persist in that browser using local storage.
 
 ## AWS architecture
 
@@ -18,23 +18,27 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for a diagram and data flow.
 
 ```text
 cloudpulse/
-├── frontend/       Responsive web dashboard
+├── frontend/       Responsive web dashboard and compiled CSS
 ├── src/            Lambda incident API
 ├── template.yaml   AWS SAM infrastructure
-├── samconfig.toml  Deployment defaults
-└── scripts/        Deployment and demo helpers
+├── tailwind.config.js
+└── .github/workflows/pages.yml
 ```
 
 ## Run locally
 
-Open `frontend/index.html` directly in a browser or serve it:
+Requirements: Node.js 20+ and Python 3.
+
+Build Tailwind and serve the frontend locally:
 
 ```powershell
+npm ci
+npm run build:css
 cd frontend
 python -m http.server 8080
 ```
 
-The frontend automatically loads demonstration data until `CLOUDPULSE_API_URL` is configured.
+With `CLOUDPULSE_API_URL` blank, the app loads sample incidents and saves demo changes in the current browser. No AWS backend is needed for the hosted demo.
 
 ## Publish a demo with GitHub Pages
 
@@ -45,7 +49,7 @@ The repository includes a GitHub Actions workflow at `.github/workflows/pages.ym
 3. Push to the `main` branch, or run **Deploy CloudPulse to GitHub Pages** from the **Actions** tab.
 4. Open the published URL shown in the workflow run or in **Settings → Pages**.
 
-With the API URL left blank, GitHub Pages runs the interactive demo using sample data in the browser. It does not persist incidents between page reloads. For persistent AWS-backed incidents, deploy the SAM stack and configure `frontend/config.js` as described below.
+With the API URL left blank, GitHub Pages runs the interactive demo using sample data stored in browser local storage. For persistent AWS-backed incidents, deploy the SAM stack and configure `frontend/config.js` as described below.
 
 ## Deploy to AWS
 

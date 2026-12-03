@@ -3,65 +3,198 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CloudPulse serverless incident operations dashboard">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="CloudPulse incident command — one calm place to see, triage, and resolve what matters.">
   <title>CloudPulse — Incident Command</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tailwind-built.css">
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">C</span><span>CloudPulse</span></div>
-    <nav>
-      <button class="nav-item active" data-view="overview"><span>⌁</span> Overview</button>
-      <button class="nav-item" data-view="incidents"><span>◫</span> Incidents</button>
-    </nav>
-    <div class="system-status"><span class="status-dot"></span><div><small>System status</small><strong>All systems operational</strong></div></div>
-  </aside>
+<body class="bg-cloud-canvas font-sans text-cloud-ink antialiased">
+  <div class="app-shell min-h-screen">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="CloudPulse home">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 18.5h5l3-9 5.2 14 3.2-8H27" /></svg></span>
+        <span class="brand-name">cloudpulse<span>.</span></span>
+      </a>
 
-  <main>
-    <header>
-      <div><p class="eyebrow">Operations center</p><h1 id="pageTitle">Incident overview</h1></div>
-      <button class="primary-button" id="openModal">+ New incident</button>
-    </header>
-
-    <section class="metrics">
-      <article><div class="metric-icon violet">↗</div><div><p>Total incidents</p><strong id="totalCount">0</strong><small>Across all systems</small></div></article>
-      <article><div class="metric-icon amber">◷</div><div><p>Investigating</p><strong id="investigatingCount">0</strong><small>Needs attention</small></div></article>
-      <article><div class="metric-icon green">✓</div><div><p>Resolved</p><strong id="resolvedCount">0</strong><small>Closed successfully</small></div></article>
-      <article><div class="metric-icon red">!</div><div><p>Critical</p><strong id="criticalCount">0</strong><small>Immediate response</small></div></article>
-    </section>
-
-    <section class="incident-panel">
-      <div class="panel-heading">
-        <div><h2>Recent incidents</h2><p>Live operational alerts</p></div>
-        <select id="filterStatus" aria-label="Filter incidents">
-          <option value="all">All statuses</option>
-          <option value="open">Open</option>
-          <option value="investigating">Investigating</option>
-          <option value="resolved">Resolved</option>
-        </select>
+      <div class="workspace-switch">
+        <span class="workspace-icon">A</span>
+        <span class="workspace-copy"><small>WORKSPACE</small><strong>Acme Studio</strong></span>
+        <span class="workspace-chevron">⌄</span>
       </div>
-      <div id="incidentList" class="incident-list">
-        <div class="loading"><span></span> Connecting to CloudPulse...</div>
-      </div>
-    </section>
-  </main>
 
-  <dialog id="incidentModal">
-    <form id="incidentForm">
-      <div class="modal-heading"><div><p class="eyebrow">Create alert</p><h2>New incident</h2></div><button type="button" class="close-button" id="closeModal">×</button></div>
-      <label>Title<input name="title" required maxlength="100" placeholder="e.g. API latency spike"></label>
-      <label>Description<textarea name="description" required maxlength="500" rows="4" placeholder="Describe what happened and any impact"></textarea></label>
+      <p class="side-label">WORKSPACE</p>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">◫</span><span>Overview</span></button>
+        <button class="nav-link" data-view="incidents"><span class="nav-icon">⌁</span><span>Incidents</span><span class="nav-count" id="navActiveCount">2</span></button>
+        <button class="nav-link" data-view="services"><span class="nav-icon">▦</span><span>Services</span></button>
+        <button class="nav-link" data-view="activity"><span class="nav-icon">◷</span><span>Activity log</span></button>
+      </nav>
+
+      <p class="side-label side-label-spaced">PREFERENCES</p>
+      <nav class="side-nav" aria-label="Preferences">
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+        <button class="nav-link" id="themeToggle"><span class="nav-icon">◐</span><span>Toggle appearance</span></button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="plan-card">
+        <span class="plan-spark">✦</span>
+        <strong>Stay ahead of every incident</strong>
+        <p>Your command center is looking healthy. Keep your team in sync.</p>
+        <span class="plan-link">Explore response guide <b>↗</b></span>
+      </div>
+      <div class="profile-row">
+        <span class="avatar">J</span>
+        <span class="profile-copy"><strong>Jothi Harshan</strong><small>Workspace admin</small></span>
+        <button class="profile-more" aria-label="Profile options">···</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search anything..." aria-label="Search incidents"><kbd>⌘ K</kbd></label>
+          <span class="topbar-divider"></span>
+          <button class="icon-button notification-button" aria-label="Notifications">♧<i></i></button>
+          <span class="avatar top-avatar">J</span>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow"><span class="pulse-dot"></span> YOUR OPERATIONS, AT A GLANCE</p>
+            <h1 id="pageTitle"><span id="greeting">Good evening</span>, Jothi<span class="wave">✦</span></h1>
+            <p class="welcome-subtitle" id="todayDate">Here’s what’s happening across your services today.</p>
+          </div>
+          <div class="welcome-actions">
+            <button class="button button-secondary" id="exportButton"><span>↓</span> Export report</button>
+            <button class="button button-primary" id="openModal"><span>＋</span> New incident</button>
+          </div>
+        </section>
+
+        <section class="hero-banner">
+          <div class="hero-content">
+            <div class="hero-kicker"><span class="hero-live-dot"></span> DEMO ENVIRONMENT <span class="hero-separator">•</span> SAMPLE OPERATIONS</div>
+            <h2>Stay calm.<br><span>We’ve got the signal.</span></h2>
+            <p>Every alert, every service, one clear picture.<br class="desktop-break"> Your team is ready for what’s next.</p>
+            <button class="hero-button" id="viewIncidents">View active incidents <span>→</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="hero-glow"></div>
+            <div class="signal-card signal-main"><span class="signal-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="signal-caption">SYSTEM PULSE</span><strong>99.98<span>%</span></strong><small>All systems operational</small></div>
+            <div class="float-chip chip-top"><span>↗</span> +0.08% <small>uptime</small></div>
+            <div class="float-chip chip-bottom"><i></i> Response team online</div>
+            <span class="art-star star-one">✳</span><span class="art-star star-two">✦</span><span class="art-star star-three">·</span>
+          </div>
+          <div class="hero-index">01 <span>/</span> 04</div>
+        </section>
+
+        <section class="section-heading">
+          <div><h2>Command overview</h2><p>A real-time pulse check for your operation.</p></div>
+          <div class="range-control"><span class="range-dot"></span> Sample data <span class="range-divider"></span><span>Demo workspace</span></div>
+        </section>
+
+        <section class="metrics-grid" aria-label="Incident metrics">
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Total incidents</span><span class="metric-icon purple">⌁</span></div>
+            <div class="metric-value-row"><strong id="totalCount">0</strong><span class="metric-trend positive">DEMO</span></div>
+            <div class="metric-bottom"><span>In this sample workspace</span><span class="mini-sparkline spark-purple"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Needs attention</span><span class="metric-icon orange">◷</span></div>
+            <div class="metric-value-row"><strong id="investigatingCount">0</strong><span id="investigatingBadge" class="metric-trend neutral">In progress</span></div>
+            <div class="metric-bottom"><span>Open + investigating</span><span class="mini-sparkline spark-orange"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Resolved incidents</span><span class="metric-icon green">✓</span></div>
+            <div class="metric-value-row"><strong id="resolvedCount">0</strong><span class="metric-trend positive">CLOSED</span></div>
+            <div class="metric-bottom"><span>In this sample workspace</span><span class="mini-sparkline spark-green"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Critical incidents</span><span class="metric-icon red">!</span></div>
+            <div class="metric-value-row"><strong id="criticalCount">0</strong><span class="metric-trend critical-trend"><span class="critical-dot"></span> Active</span></div>
+            <div class="metric-bottom"><span>Across all services</span><span class="mini-sparkline spark-red"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <div class="panel incidents-panel" id="incidentsSection">
+            <div class="panel-header incidents-header">
+              <div><div class="panel-title-row"><h2>Incident inbox</h2><span class="live-tag"><i></i> DEMO</span></div><p>Keep a clear view of what needs your attention.</p></div>
+              <button class="subtle-icon-button" id="refreshButton" aria-label="Refresh incidents" title="Refresh">↻</button>
+            </div>
+            <div class="incident-tools">
+              <div class="incident-tabs" role="tablist" aria-label="Filter incidents">
+                <button class="filter-tab active" data-filter="all" role="tab">All incidents <span id="allTabCount">0</span></button>
+                <button class="filter-tab" data-filter="active" role="tab">Active <span id="activeTabCount">0</span></button>
+                <button class="filter-tab" data-filter="critical" role="tab">Critical</button>
+                <button class="filter-tab" data-filter="resolved" role="tab">Resolved</button>
+              </div>
+              <label class="table-search"><span>⌕</span><input id="incidentSearch" type="search" placeholder="Search incidents..." aria-label="Search incident list"></label>
+            </div>
+            <div class="incident-table-wrap">
+              <div class="incident-table-head"><span>INCIDENT</span><span>SERVICE</span><span>SEVERITY</span><span>STATUS</span><span>REPORTED</span><span></span></div>
+              <div id="incidentList" class="incident-list"><div class="loading"><span></span> Connecting to CloudPulse...</div></div>
+            </div>
+            <div class="panel-footer"><span id="showingCount">Showing 0 incidents</span><button id="clearFilters" class="clear-filters">Clear filters <span>↗</span></button></div>
+          </div>
+
+          <aside class="right-column">
+            <section class="panel health-panel">
+              <div class="panel-header"><div><h2>Service health</h2><p>All systems in good shape.</p></div><button class="more-button" aria-label="More service health options">···</button></div>
+              <div class="health-summary">
+                <div class="health-ring"><div><strong>99.98<small>%</small></strong><span>UPTIME</span></div></div>
+                <div class="health-caption"><strong><span class="health-indicator"></span> Excellent</strong><span>Across 4 services</span><small>Last 30 days</small></div>
+              </div>
+              <div class="service-list">
+                <div class="service-row"><span class="service-logo service-api">A</span><span class="service-name"><strong>API Gateway</strong><small>api.acme.io</small></span><span class="service-latency">42 ms</span><span class="service-state"></span></div>
+                <div class="service-row"><span class="service-logo service-db">D</span><span class="service-name"><strong>Primary database</strong><small>us-east-1 · RDS</small></span><span class="service-latency">18 ms</span><span class="service-state"></span></div>
+                <div class="service-row"><span class="service-logo service-pay">P</span><span class="service-name"><strong>Payments service</strong><small>payments.acme.io</small></span><span class="service-latency">86 ms</span><span class="service-state warn"></span></div>
+                <div class="service-row"><span class="service-logo service-cdn">C</span><span class="service-name"><strong>Content delivery</strong><small>Global · CloudFront</small></span><span class="service-latency">24 ms</span><span class="service-state"></span></div>
+              </div>
+              <button class="panel-link" data-view-link="services">View all services <span>→</span></button>
+            </section>
+
+            <section class="panel response-panel">
+              <div class="panel-header"><div><h2>Team response</h2><p>Average time to acknowledge</p></div><span class="response-icon">⚡</span></div>
+              <div class="response-time">4<span>m</span> 32<span>s</span><span class="response-change">↓ 18%</span></div>
+              <div class="response-chart" aria-label="Response time has improved over the past week">
+                <span style="height:46%"></span><span style="height:62%"></span><span style="height:54%"></span><span style="height:74%"></span><span style="height:58%"></span><span style="height:80%"></span><span style="height:69%"></span><span style="height:91%"></span><span style="height:67%"></span><span style="height:82%"></span><span style="height:58%"></span><span style="height:73%"></span><span style="height:48%"></span><span style="height:65%"></span><span style="height:40%"></span><span style="height:53%"></span><span style="height:32%"></span><span style="height:45%"></span><span style="height:28%"></span><span style="height:38%"></span><span style="height:23%"></span><span style="height:34%"></span><span style="height:18%"></span><span style="height:27%"></span>
+              </div>
+              <div class="chart-labels"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>NOW</span></div>
+            </section>
+          </aside>
+        </section>
+
+        <footer class="page-footer"><span>CloudPulse <b>•</b> Incident command, made clear.</span><span><i></i> All systems operational <b>·</b> <span id="footerTime"></span></span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="incidentModal" class="modal">
+    <form id="incidentForm" class="modal-form">
+      <div class="modal-heading"><div><p class="eyebrow">ADD TO THE INBOX</p><h2>Report an incident</h2><p>Give your team the context they need to act.</p></div><button type="button" class="close-button" id="closeModal" aria-label="Close">×</button></div>
+      <label>Incident title<input name="title" required maxlength="100" placeholder="e.g. Elevated checkout latency"></label>
+      <label>What’s happening?<textarea name="description" required maxlength="500" rows="3" placeholder="Describe the impact and what you’ve observed..."></textarea></label>
       <div class="form-row">
-        <label>Severity<select name="severity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
-        <label>Owner<input name="owner" maxlength="60" placeholder="Team or person"></label>
+        <label>Severity<select name="severity"><option value="low">Low — minor impact</option><option value="medium" selected>Medium — degraded</option><option value="high">High — major impact</option><option value="critical">Critical — outage</option></select></label>
+        <label>Service<select name="service"><option>API Gateway</option><option>Primary database</option><option>Payments service</option><option>Content delivery</option><option>Other</option></select></label>
       </div>
-      <div class="form-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Create incident</button></div>
+      <label>Owner or responder<input name="owner" maxlength="60" placeholder="e.g. Platform team"></label>
+      <div class="form-actions"><button type="button" class="button button-secondary" id="cancelModal">Cancel</button><button type="submit" class="button button-primary">Create incident <span>→</span></button></div>
     </form>
   </dialog>
-  <div id="toast" role="status"></div>
+
+  <dialog id="detailModal" class="modal detail-modal">
+    <div id="detailContent"></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

@@ -40,7 +40,8 @@ exports.handler = async (event) => {
 
     if (method === 'POST') {
       const body = JSON.parse(event.body || '{}');
-      if (!body.title?.trim() || !body.description?.trim()) {
+      if (typeof body.title !== 'string' || !body.title.trim() ||
+          typeof body.description !== 'string' || !body.description.trim()) {
         return response(400, { message: 'Title and description are required.' });
       }
       const now = new Date().toISOString();
@@ -50,7 +51,11 @@ exports.handler = async (event) => {
         description: body.description.trim().slice(0, 500),
         severity: ['low', 'medium', 'high', 'critical'].includes(body.severity) ? body.severity : 'medium',
         status: 'open',
-        owner: body.owner?.trim().slice(0, 60) || 'Unassigned',
+        owner: typeof body.owner === 'string' ? body.owner.trim().slice(0, 60) || 'Unassigned' : 'Unassigned',
+        service: typeof body.service === 'string' ? body.service.trim().slice(0, 60) || 'General' : 'General',
+        impact: typeof body.impact === 'string'
+          ? body.impact.trim().slice(0, 500) || body.description.trim().slice(0, 500)
+          : body.description.trim().slice(0, 500),
         createdAt: now,
         updatedAt: now
       };
